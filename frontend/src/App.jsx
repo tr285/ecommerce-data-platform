@@ -4,9 +4,10 @@ import { AlertTriangle } from "lucide-react";
 import "./App.css";
 import { api } from "./api";
 import { Sidebar } from "./components/Sidebar";
-import { ALL_NAV_ITEMS } from "./components/navConfig";
 import { Topbar } from "./components/Topbar";
 import { LoadingSkeletonGrid, ToastContainer } from "./components/UiPrimitives";
+import { ALL_NAV_ITEMS } from "./components/navConfig";
+import { DATA_SOURCES, loadDashboardData } from "./dataProvider";
 
 const ExecutiveOverviewPage = lazy(() =>
   import("./pages/OverviewAndAnalytics").then((m) => ({ default: m.ExecutiveOverviewPage }))
@@ -59,18 +60,25 @@ export default function App() {
   );
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const [summary, setSummary] = useState(null);
-  const [methods, setMethods] = useState([]);
-  const [daily, setDaily] = useState([]);
-  const [sales, setSales] = useState(null);
-  const [mlModels, setMlModels] = useState(null);
-  const [mlMetrics, setMlMetrics] = useState(null);
-  const [mlDrift, setMlDrift] = useState(null);
-  const [pipelineStatus, setPipelineStatus] = useState(null);
-  const [warehouseStatus, setWarehouseStatus] = useState(null);
+  const [dashboardState, setDashboardState] = useState({
+    source: null,
+    sourceLabel: "",
+    isSynthetic: false,
+    totalRecords: 0,
+    summary: null,
+    methods: [],
+    daily: [],
+    sales: null,
+    mlModels: null,
+    mlMetrics: null,
+    mlDrift: null,
+    pipelineStatus: null,
+    warehouseStatus: null,
+    demoRecords: null,
+    lastRefresh: null,
+    error: "",
+  });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [lastUpdated, setLastUpdated] = useState(null);
   const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
@@ -90,46 +98,21 @@ export default function App() {
     }, 3500);
   }
 
-  async function fetchDashboard() {
-    const [sumRes, methRes, dailyRes, salesRes, modRes, metRes, driftRes, pipeRes, whRes] =
-      await Promise.all([
-        api.summary(),
-        api.paymentMethods(),
-        api.dailyPayments(),
-        api.sales(),
-        api.mlModels(),
-        api.mlMetrics(),
-        api.mlDrift(),
-        api.pipelineStatus(),
-        api.warehouseStatus(),
-      ]);
-
-    setSummary(sumRes[0] || null);
-    setMethods(methRes || []);
-    setDaily(dailyRes || []);
-    setSales(salesRes || null);
-    setMlModels(modRes || null);
-    setMlMetrics(metRes || null);
-    setMlDrift(driftRes || null);
-    setPipelineStatus(pipeRes || null);
-    setWarehouseStatus(whRes || null);
-    setLastUpdated(new Date());
-  }
-
-  async function loadAll(wakeWarehouse = false) {
+  async function refreshState(wakeWarehouse = false) {
     setLoading(true);
-    setError("");
     try {
       if (wakeWarehouse) {
-        await api.refreshDashboard();
-        notify("Warehouse snapshot synchronized", "success");
-      } else {
-        notify("Dashboard reloaded", "info");
+        await api.refreshDashboard().catch(() => {});
       }
-      await fetchDashboard();
-    } catch (err) {
-      setError(err.message || "Unable to connect to the FastAPI backend.");
-      notify("API sync failed — showing persisted data if available", "warning");
+      const next = await loadDashboardData();
+      setDashboardState(next);
+      if (next.source === DATA_SOURCES.LIVE) {
+        notify("Connected to live backend data", "success");
+      } else if (next.source === DATA_SOURCES.CACHED) {
+        notify("Showing last successful cached snapshot", "warning");
+      } else if (next.source === DATA_SOURCES.DEMO) {
+        notify("Backend offline — loaded 5,000 synthetic demo records", "warning");
+      }
     } finally {
       setLoading(false);
     }
@@ -137,38 +120,58 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      api.summary(),
-      api.paymentMethods(),
-      api.dailyPayments(),
-      api.sales(),
-      api.mlModels(),
-      api.mlMetrics(),
-      api.mlDrift(),
-      api.pipelineStatus(),
-      api.warehouseStatus(),
-    ])
-      .then(([sumRes, methRes, dailyRes, salesRes, modRes, metRes, driftRes, pipeRes, whRes]) => {
-        if (!active) return;
-        setSummary(sumRes[0] || null);
-        setMethods(methRes || []);
-        setDaily(dailyRes || []);
-        setSales(salesRes || null);
-        setMlModels(modRes || null);
-        setMlMetrics(metRes || null);
-        setMlDrift(driftRes || null);
-        setPipelineStatus(pipeRes || null);
-        setWarehouseStatus(whRes || null);
-        setLastUpdated(new Date());
+    loadDashboardData()
+      .then((next) => {
+        if (active) setDashboardState(next);
       })
-      .catch((err) => active && setError(err.message || "Unable to connect to the FastAPI backend."))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
   }, []);
 
+  // Automatic recovery check when in DEMO or CACHED mode (every 30s)
+  useEffect(() => {
+    if (
+      dashboardState.source !== DATA_SOURCES.DEMO &&
+      dashboardState.source !== DATA_SOURCES.CACHED
+    ) {
+      return undefined;
+    }
+    const timer = setInterval(async () => {
+      try {
+        await api.health();
+        const recovered = await loadDashboardData();
+        if (recovered.source === DATA_SOURCES.LIVE) {
+          setDashboardState(recovered);
+          notify("Backend recovered — switched to LIVE DATA", "success");
+        }
+      } catch {
+        // Still offline; remain on fallback without spamming
+      }
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [dashboardState.source]);
+
   const currentTitle = ALL_NAV_ITEMS.find((p) => p.id === activePage)?.label || "Executive Overview";
+  const {
+    source,
+    sourceLabel,
+    isSynthetic,
+    totalRecords,
+    summary,
+    methods,
+    daily,
+    sales,
+    mlModels,
+    mlMetrics,
+    mlDrift,
+    pipelineStatus,
+    warehouseStatus,
+    demoRecords,
+    lastRefresh,
+    error,
+  } = dashboardState;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -187,34 +190,52 @@ export default function App() {
             title={currentTitle}
             theme={theme}
             onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-            warehouseStatus={warehouseStatus}
-            lastUpdated={lastUpdated}
+            dataSource={source}
+            sourceLabel={sourceLabel}
+            lastUpdated={lastRefresh}
             loading={loading}
-            onReload={() => loadAll(false)}
-            onWakeSync={() => loadAll(true)}
+            onReload={() => refreshState(false)}
+            onWakeSync={() => refreshState(true)}
             onOpenMobileMenu={() => setMobileOpen(true)}
           />
 
           <main className="content-area">
-            {warehouseStatus?.is_stale && (
-              <div className="stale-banner">
+            {source === DATA_SOURCES.DEMO && (
+              <div className="stale-banner" data-testid="demo-warning-banner">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <AlertTriangle size={16} />
                   <span>
-                    <strong>Cached Snapshot Active:</strong> Databricks warehouse is{" "}
-                    <strong>{warehouseStatus.warehouse_status}</strong>. Showing persisted data from{" "}
-                    {warehouseStatus.last_successful_refresh || "last successful refresh"}.
+                    <strong>{sourceLabel}</strong> — Backend/Databricks API is offline. Displaying{" "}
+                    <strong>{totalRecords.toLocaleString()}</strong> deterministic synthetic records
+                    (Synthetic: {String(isSynthetic)}).
                   </span>
                 </div>
-                <button className="btn-secondary" onClick={() => loadAll(true)} disabled={loading}>
+                <button className="btn-secondary" onClick={() => refreshState(true)} disabled={loading}>
+                  Retry Live Connection
+                </button>
+              </div>
+            )}
+
+            {source === DATA_SOURCES.CACHED && (
+              <div className="stale-banner" data-testid="cached-warning-banner">
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <AlertTriangle size={16} />
+                  <span>
+                    <strong>{sourceLabel}</strong> — Warehouse:{" "}
+                    <strong>{warehouseStatus?.warehouse_status || "OFFLINE"}</strong>. Showing{" "}
+                    {totalRecords.toLocaleString()} persisted records from{" "}
+                    {lastRefresh ? new Date(lastRefresh).toLocaleString() : "last snapshot"}.
+                  </span>
+                </div>
+                <button className="btn-secondary" onClick={() => refreshState(true)} disabled={loading}>
                   Wake & Refresh
                 </button>
               </div>
             )}
 
-            {error && (
-              <div className="error-banner">
-                <strong>API Connection Error:</strong> {error}
+            {source === DATA_SOURCES.ERROR && (
+              <div className="error-banner" data-testid="error-banner">
+                <strong>{sourceLabel}</strong> — {error || "Unable to load live, cached, or demo data."}
               </div>
             )}
 
@@ -239,11 +260,18 @@ export default function App() {
                         mlDrift={mlDrift}
                       />
                     )}
-                    {activePage === "revenue" && <RevenueAnalyticsPage />}
+                    {activePage === "revenue" && (
+                      <RevenueAnalyticsPage demoSales={demoRecords ? sales : null} />
+                    )}
                     {activePage === "customers" && <CustomerAnalyticsPage />}
                     {activePage === "products" && <ProductAnalyticsPage />}
                     {activePage === "payments" && (
-                      <PaymentAnalyticsPage summary={summary} methods={methods} daily={daily} />
+                      <PaymentAnalyticsPage
+                        summary={summary}
+                        methods={methods}
+                        daily={daily}
+                        demoRecords={demoRecords}
+                      />
                     )}
                     {activePage === "events" && <RealTimeEventsPage />}
                     {activePage === "churn" && (
@@ -270,7 +298,7 @@ export default function App() {
                         theme={theme}
                         onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
                         warehouseStatus={warehouseStatus}
-                        onWakeSync={() => loadAll(true)}
+                        onWakeSync={() => refreshState(true)}
                       />
                     )}
                     {activePage === "docs" && <DocumentationPage />}

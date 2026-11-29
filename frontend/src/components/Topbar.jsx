@@ -1,24 +1,26 @@
 import { Menu, Moon, RefreshCw, Sun, User, Zap } from "lucide-react";
+import { DATA_SOURCES, SOURCE_LABELS } from "../dataProvider";
 
 export function Topbar({
   title,
   theme,
   onToggleTheme,
-  warehouseStatus,
+  dataSource,
+  sourceLabel,
   lastUpdated,
   loading,
   onReload,
   onWakeSync,
   onOpenMobileMenu,
 }) {
-  const whState = warehouseStatus?.warehouse_status || "CHECKING";
-  const isStale = warehouseStatus?.is_stale;
   const pillClass =
-    whState === "QUERY_FAILED" || whState === "UNAVAILABLE"
+    dataSource === DATA_SOURCES.LIVE
+      ? "live"
+      : dataSource === DATA_SOURCES.ERROR
       ? "danger"
-      : isStale
-      ? "stale"
-      : "live";
+      : "stale";
+
+  const displayLabel = sourceLabel || SOURCE_LABELS[dataSource] || "CHECKING CONNECTION...";
 
   return (
     <header className="topbar">
@@ -33,18 +35,13 @@ export function Topbar({
         <div>
           <h1 className="topbar-title">{title}</h1>
           <p className="topbar-sub">
-            Last Refresh:{" "}
-            {warehouseStatus?.last_successful_refresh
-              ? new Date(warehouseStatus.last_successful_refresh).toLocaleString()
-              : lastUpdated
-              ? lastUpdated.toLocaleTimeString()
-              : "Syncing..."}
+            Last Refresh: {lastUpdated ? new Date(lastUpdated).toLocaleString() : "Syncing..."}
           </p>
         </div>
       </div>
 
       <div className="topbar-actions">
-        <span className={`status-pill ${pillClass}`} title={`Snapshot: ${warehouseStatus?.snapshot_status || "UNKNOWN"}`}>
+        <span className={`status-pill ${pillClass}`} data-testid="source-status-pill">
           <span
             style={{
               width: 7,
@@ -54,7 +51,7 @@ export function Topbar({
               display: "inline-block",
             }}
           />
-          {whState} {isStale ? "(Cached)" : ""}
+          {displayLabel}
         </span>
 
         <button

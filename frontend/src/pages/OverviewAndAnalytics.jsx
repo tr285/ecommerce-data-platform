@@ -30,6 +30,7 @@ import {
 } from "recharts";
 import { api } from "../api";
 import { KpiCard, LoadingSkeletonGrid } from "../components/UiPrimitives";
+import { getDemoPaginatedPayments } from "../dataProvider";
 import {
   downloadCsv,
   formatCompactCurrency,
@@ -202,23 +203,26 @@ export function ExecutiveOverviewPage({ summary, sales, methods, mlMetrics, mlDr
   );
 }
 
-export function RevenueAnalyticsPage() {
+export function RevenueAnalyticsPage({ demoSales = null }) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [granularity, setGranularity] = useState("daily");
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [fetchedData, setFetchedData] = useState(null);
+  const [loading, setLoading] = useState(!demoSales);
 
   useEffect(() => {
+    if (demoSales) return undefined;
     let active = true;
     api
       .sales(startDate, endDate)
-      .then((res) => active && setData(res))
+      .then((res) => active && setFetchedData(res))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [startDate, endDate]);
+  }, [startDate, endDate, demoSales]);
+
+  const data = demoSales || fetchedData;
 
   const seriesData = useMemo(() => {
     const raw = data?.daily_revenue || [];
@@ -542,19 +546,28 @@ export function ProductAnalyticsPage() {
   );
 }
 
-export function PaymentAnalyticsPage({ summary, methods, daily }) {
+export function PaymentAnalyticsPage({ summary, methods, daily, demoRecords = null }) {
   const [page, setPage] = useState(1);
   const [method, setMethod] = useState("");
   const [status, setStatus] = useState("");
-  const [rows, setRows] = useState({ total: 0, items: [] });
+  const [fetchedRows, setFetchedRows] = useState({ total: 0, items: [] });
 
   useEffect(() => {
+    if (demoRecords) return undefined;
     let active = true;
-    api.payments({ page, pageSize: 10, method, status }).then((res) => active && setRows(res));
+    api.payments({ page, pageSize: 10, method, status }).then((res) => active && setFetchedRows(res));
     return () => {
       active = false;
     };
-  }, [page, method, status]);
+  }, [page, method, status, demoRecords]);
+
+  const rows = useMemo(
+    () =>
+      demoRecords
+        ? getDemoPaginatedPayments(demoRecords, { page, pageSize: 10, method, status })
+        : fetchedRows,
+    [demoRecords, page, method, status, fetchedRows]
+  );
 
   return (
     <div className="page-stack">
