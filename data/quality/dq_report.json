@@ -1,0 +1,253 @@
+{
+  "generated_at": "2026-11-29T19:49:23.542091",
+  "total_checks": 35,
+  "passed_checks": 35,
+  "quality_score": 100.0,
+  "checks": [
+    {
+      "table": "customers",
+      "rule_name": "schema_validation",
+      "passed": true,
+      "details": "All required columns present",
+      "failed_rows": 0
+    },
+    {
+      "table": "customers",
+      "rule_name": "null_check",
+      "passed": true,
+      "details": "0 rows with nulls in required columns",
+      "failed_rows": 0
+    },
+    {
+      "table": "customers",
+      "rule_name": "duplicate_pk_check",
+      "passed": true,
+      "details": "0 duplicate customer_id rows",
+      "failed_rows": 0
+    },
+    {
+      "table": "customers",
+      "rule_name": "freshness_check",
+      "passed": true,
+      "details": "Latest created_at: 2026-10-02 04:51:51",
+      "failed_rows": 0
+    },
+    {
+      "table": "products",
+      "rule_name": "schema_validation",
+      "passed": true,
+      "details": "All required columns present",
+      "failed_rows": 0
+    },
+    {
+      "table": "products",
+      "rule_name": "null_check",
+      "passed": true,
+      "details": "0 rows with nulls in required columns",
+      "failed_rows": 0
+    },
+    {
+      "table": "products",
+      "rule_name": "duplicate_pk_check",
+      "passed": true,
+      "details": "0 duplicate product_id rows",
+      "failed_rows": 0
+    },
+    {
+      "table": "products",
+      "rule_name": "freshness_check",
+      "passed": true,
+      "details": "Latest created_at: 2026-09-02 12:00:00",
+      "failed_rows": 0
+    },
+    {
+      "table": "orders",
+      "rule_name": "schema_validation",
+      "passed": true,
+      "details": "All required columns present",
+      "failed_rows": 0
+    },
+    {
+      "table": "orders",
+      "rule_name": "null_check",
+      "passed": true,
+      "details": "0 rows with nulls in required columns",
+      "failed_rows": 0
+    },
+    {
+      "table": "orders",
+      "rule_name": "duplicate_pk_check",
+      "passed": true,
+      "details": "0 duplicate order_id rows",
+      "failed_rows": 0
+    },
+    {
+      "table": "orders",
+      "rule_name": "freshness_check",
+      "passed": true,
+      "details": "Latest order_date: 2026-11-01 11:26:46",
+      "failed_rows": 0
+    },
+    {
+      "table": "order_items",
+      "rule_name": "schema_validation",
+      "passed": true,
+      "details": "All required columns present",
+      "failed_rows": 0
+    },
+    {
+      "table": "order_items",
+      "rule_name": "null_check",
+      "passed": true,
+      "details": "0 rows with nulls in required columns",
+      "failed_rows": 0
+    },
+    {
+      "table": "order_items",
+      "rule_name": "duplicate_pk_check",
+      "passed": true,
+      "details": "0 duplicate order_item_id rows",
+      "failed_rows": 0
+    },
+    {
+      "table": "payments",
+      "rule_name": "schema_validation",
+      "passed": true,
+      "details": "All required columns present",
+      "failed_rows": 0
+    },
+    {
+      "table": "payments",
+      "rule_name": "null_check",
+      "passed": true,
+      "details": "0 rows with nulls in required columns",
+      "failed_rows": 0
+    },
+    {
+      "table": "payments",
+      "rule_name": "duplicate_pk_check",
+      "passed": true,
+      "details": "0 duplicate payment_id rows",
+      "failed_rows": 0
+    },
+    {
+      "table": "payments",
+      "rule_name": "freshness_check",
+      "passed": true,
+      "details": "Latest payment_timestamp: 2026-11-01 11:37:46",
+      "failed_rows": 0
+    },
+    {
+      "table": "inventory",
+      "rule_name": "schema_validation",
+      "passed": true,
+      "details": "All required columns present",
+      "failed_rows": 0
+    },
+    {
+      "table": "inventory",
+      "rule_name": "null_check",
+      "passed": true,
+      "details": "0 rows with nulls in required columns",
+      "failed_rows": 0
+    },
+    {
+      "table": "inventory",
+      "rule_name": "duplicate_pk_check",
+      "passed": true,
+      "details": "0 duplicate inventory_id rows",
+      "failed_rows": 0
+    },
+    {
+      "table": "inventory",
+      "rule_name": "freshness_check",
+      "passed": true,
+      "details": "Latest updated_at: 2026-11-01 11:00:00",
+      "failed_rows": 0
+    },
+    {
+      "table": "reviews",
+      "rule_name": "schema_validation",
+      "passed": true,
+      "details": "All required columns present",
+      "failed_rows": 0
+    },
+    {
+      "table": "reviews",
+      "rule_name": "null_check",
+      "passed": true,
+      "details": "0 rows with nulls in required columns",
+      "failed_rows": 0
+    },
+    {
+      "table": "reviews",
+      "rule_name": "duplicate_pk_check",
+      "passed": true,
+      "details": "0 duplicate review_id rows",
+      "failed_rows": 0
+    },
+    {
+      "table": "reviews",
+      "rule_name": "freshness_check",
+      "passed": true,
+      "details": "Latest review_timestamp: 2026-11-18 05:45:00",
+      "failed_rows": 0
+    },
+    {
+      "table": "clickstream",
+      "rule_name": "schema_validation",
+      "passed": true,
+      "details": "All required columns present",
+      "failed_rows": 0
+    },
+    {
+      "table": "clickstream",
+      "rule_name": "null_check",
+      "passed": true,
+      "details": "0 rows with nulls in required columns",
+      "failed_rows": 0
+    },
+    {
+      "table": "clickstream",
+      "rule_name": "duplicate_pk_check",
+      "passed": true,
+      "details": "0 duplicate event_id rows",
+      "failed_rows": 0
+    },
+    {
+      "table": "clickstream",
+      "rule_name": "freshness_check",
+      "passed": true,
+      "details": "Latest event_timestamp: 2026-11-01 11:59:00",
+      "failed_rows": 0
+    },
+    {
+      "table": "orders",
+      "rule_name": "ri_customer_id",
+      "passed": true,
+      "details": "0 orders with missing customer_id",
+      "failed_rows": 0
+    },
+    {
+      "table": "payments",
+      "rule_name": "ri_order_id",
+      "passed": true,
+      "details": "0 payments with missing order_id",
+      "failed_rows": 0
+    },
+    {
+      "table": "payments",
+      "rule_name": "business_rule_non_negative_amount",
+      "passed": true,
+      "details": "0 payments with negative amount",
+      "failed_rows": 0
+    },
+    {
+      "table": "reviews",
+      "rule_name": "business_rule_rating_range",
+      "passed": true,
+      "details": "0 reviews outside rating [1, 5]",
+      "failed_rows": 0
+    }
+  ]
+}

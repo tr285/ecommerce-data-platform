@@ -1,51 +1,21 @@
-import os
-import random
+"""Backwards-compatible payment generator using unified order schema."""
+
+from pathlib import Path
+import numpy as np
 import pandas as pd
-from datetime import datetime, timedelta
 
-OUTPUT_DIR = "../../data/raw"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+from src.ingestion.data_generator import DEFAULT_OUTPUT_DIR, _generate_payments
 
-orders = pd.read_csv("data/raw/orders.csv")
 
-payment_methods = [
-    "CREDIT_CARD",
-    "DEBIT_CARD",
-    "UPI",
-    "NET_BANKING",
-    "WALLET"
-]
+def main() -> None:
+    orders_path = DEFAULT_OUTPUT_DIR / "orders.csv"
+    orders_df = pd.read_csv(orders_path)
+    orders_df["order_date"] = pd.to_datetime(orders_df["order_date"])
+    rng = np.random.default_rng(42)
+    payments_df = _generate_payments(orders_df, rng)
+    payments_df.to_csv(DEFAULT_OUTPUT_DIR / "payments.csv", index=False)
+    print(f"Payment data generated: {len(payments_df):,} rows")
 
-payment_statuses = [
-    "SUCCESS",
-    "SUCCESS",
-    "SUCCESS",
-    "FAILED",
-    "PENDING"
-]
 
-payments = []
-
-for payment_id, (_, order) in enumerate(orders.iterrows(), start=1):
-
-    payments.append({
-        "payment_id": payment_id,
-        "order_id": order["order_id"],
-        "payment_method": random.choice(payment_methods),
-        "payment_status": random.choice(payment_statuses),
-        "payment_amount": order["order_amount"],
-        "payment_timestamp": (
-            pd.to_datetime(order["order_timestamp"])
-            + timedelta(minutes=random.randint(1, 30))
-        )
-    })
-
-payments_df = pd.DataFrame(payments)
-
-payments_df.to_csv(
-    f"{OUTPUT_DIR}/payments.csv",
-    index=False
-)
-
-print("Payment data generated.")
-print("Payments:", len(payments_df))
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,12 @@
+{
+  "algorithm": "Hybrid Collaborative (TruncatedSVD) + Content-Based + Cold-Start Popularity",
+  "k": 5,
+  "metrics": {
+    "precision_at_5": 0.0152,
+    "recall_at_5": 0.0278,
+    "ndcg_at_5": 0.0244
+  },
+  "n_users": 987,
+  "n_products": 200,
+  "registry_version": 1
+}

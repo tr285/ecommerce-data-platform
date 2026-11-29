@@ -1,0 +1,70 @@
+{
+  "best_algorithm": "logistic_regression",
+  "best_metrics": {
+    "accuracy": 0.825,
+    "precision": 0.8261,
+    "recall": 0.38,
+    "f1_score": 0.5205,
+    "roc_auc": 0.8722
+  },
+  "feature_importance": {
+    "purchase_frequency": 2.2791,
+    "avg_order_value": 0.1918,
+    "days_since_last_purchase": 0.0429,
+    "total_spending": 0.3178,
+    "return_frequency": 0.171,
+    "customer_lifetime_days": 0.054
+  },
+  "model_comparisons": [
+    {
+      "algorithm": "logistic_regression",
+      "best_params": {
+        "clf__C": 1.0
+      },
+      "metrics": {
+        "accuracy": 0.825,
+        "precision": 0.8261,
+        "recall": 0.38,
+        "f1_score": 0.5205,
+        "roc_auc": 0.8722
+      },
+      "confusion_matrix": [
+        [
+          146,
+          4
+        ],
+        [
+          31,
+          19
+        ]
+      ]
+    },
+    {
+      "algorithm": "random_forest",
+      "best_params": {
+        "max_depth": 4,
+        "n_estimators": 100
+      },
+      "metrics": {
+        "accuracy": 0.82,
+        "precision": 0.8182,
+        "recall": 0.36,
+        "f1_score": 0.5,
+        "roc_auc": 0.8646
+      },
+      "confusion_matrix": [
+        [
+          146,
+          4
+        ],
+        [
+          32,
+          18
+        ]
+      ]
+    }
+  ],
+  "registry_version": 1,
+  "registry_stage": "Production",
+  "target_definition": "No orders in the 90-day post-cutoff observation window"
+}

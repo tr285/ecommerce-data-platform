@@ -1,0 +1,15 @@
+{
+  "mode": "unsupervised_anomaly_detection",
+  "note": "Ground-truth confirmed fraud labels are absent in raw payments; scores represent statistical transaction anomalies.",
+  "total_transactions": 10000,
+  "isolation_forest_flagged": 300,
+  "lof_flagged": 300,
+  "consensus_flagged": 66,
+  "metrics": {
+    "anomaly_rate_isolation_forest": 0.03,
+    "anomaly_rate_lof": 0.03,
+    "consensus_overlap_count": 66.0,
+    "mean_anomaly_score": 0.2481
+  },
+  "registry_version": 1
+}

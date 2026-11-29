@@ -42,3 +42,11 @@ spark/gold/payment_summary/
 
 # Generated payment data
 src/ingestion/data/raw/
+
+# Testing & MLOps artifacts
+.coverage
+.pytest_cache/
+mlruns/
+data/snapshots/
+data/quarantine/
+models/*.joblib

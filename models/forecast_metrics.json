@@ -1,0 +1,83 @@
+{
+  "comparisons": {
+    "moving_average_7d": {
+      "mae": 6847.57,
+      "rmse": 8757.73,
+      "mape": 38.28
+    },
+    "arima_2_1_2": {
+      "mae": 6303.27,
+      "rmse": 7957.14,
+      "mape": 34.02
+    },
+    "random_forest_lag": {
+      "mae": 6722.75,
+      "rmse": 8211.71,
+      "mape": 37.93
+    }
+  },
+  "best_metrics": {
+    "mae": 6722.75,
+    "rmse": 8211.71,
+    "mape": 37.93
+  },
+  "forecast_next_days": [
+    {
+      "date": "2026-11-02",
+      "forecast_revenue": 22845.97
+    },
+    {
+      "date": "2026-11-03",
+      "forecast_revenue": 20663.36
+    },
+    {
+      "date": "2026-11-04",
+      "forecast_revenue": 23469.28
+    },
+    {
+      "date": "2026-11-05",
+      "forecast_revenue": 22618.6
+    },
+    {
+      "date": "2026-11-06",
+      "forecast_revenue": 21731.24
+    },
+    {
+      "date": "2026-11-07",
+      "forecast_revenue": 25481.89
+    },
+    {
+      "date": "2026-11-08",
+      "forecast_revenue": 22806.01
+    },
+    {
+      "date": "2026-11-09",
+      "forecast_revenue": 20775.18
+    },
+    {
+      "date": "2026-11-10",
+      "forecast_revenue": 21697.41
+    },
+    {
+      "date": "2026-11-11",
+      "forecast_revenue": 21321.27
+    },
+    {
+      "date": "2026-11-12",
+      "forecast_revenue": 23094.72
+    },
+    {
+      "date": "2026-11-13",
+      "forecast_revenue": 23144.7
+    },
+    {
+      "date": "2026-11-14",
+      "forecast_revenue": 22076.22
+    },
+    {
+      "date": "2026-11-15",
+      "forecast_revenue": 21913.34
+    }
+  ],
+  "registry_version": 1
+}

@@ -1,97 +1,42 @@
-# E-Commerce Data Engineering Platform
+# AI-Powered E-Commerce Data Engineering & MLOps Platform
 
-An end-to-end data engineering project that processes e-commerce payment data using Kafka, Apache Spark, and Databricks.
+An end-to-end, production-style Data Engineering, Lakehouse, Machine Learning, and Full-Stack Analytics platform built with **Python, PostgreSQL, Apache Kafka, Apache Spark, Delta Lake, Apache Airflow, MLflow, FastAPI, React, Docker, and GitHub Actions**.
 
 ## Architecture
 
-CSV / PostgreSQL
-       ↓
-     Kafka
-       ↓
- Databricks
-       ↓
-Bronze Delta
-       ↓
-Silver Delta
-       ↓
-Gold Delta
-       ↓
-Databricks SQL Dashboard
-
-## Technologies
-
-- Python
-- PostgreSQL
-- Apache Kafka
-- Apache Spark / PySpark
-- Databricks
-- Delta Lake
-- Databricks SQL
-- Git & GitHub
-
-## Data Pipeline
-
-### Bronze
-Raw payment events are ingested from Kafka and stored in:
-
-`main.ecommerce.bronze_payments`
-
-Records: 10,000
-
-### Silver
-Payment data is cleaned, standardized, validated and deduplicated.
-
-Table:
-
-`main.ecommerce.silver_payments`
-
-Records: 10,000
-
-### Gold
-
-Three analytical tables are created:
-
-- `main.ecommerce.gold_payment_summary`
-- `main.ecommerce.gold_payment_method`
-- `main.ecommerce.gold_daily_payments`
-
-## Dashboard
-
-The Databricks SQL dashboard provides:
-
-- Total payment KPIs
-- Payment revenue analysis
-- Payment method analysis
-- Payment success rates
-- Daily revenue trends
-- Daily success-rate trends
-- Payment status distribution
-
-## Key Results
-
-- Total Payments: 10,000
-- Total Payment Amount: $31.55M
-- Successful Payments: 6,003
-- Failed Payments: 2,022
-- Pending Payments: 1,975
-- Overall Success Rate: 60.03%
-- Highest Payment Method Success Rate: WALLET — 61.44%
-
-## Project Structure
-
 ```text
-ecommerce-data-platform/
-├── README.md
-├── data/
-│   ├── raw/
-│   └── processed/
-├── src/
-│   ├── ingestion/
-│   ├── transformation/
-│   ├── streaming/
-│   └── quality/
-├── kafka/
-└── spark/
-    ├── bronze/
-    ├── silver/
-    └── gold/
+Data Sources (8 Relational Entities)
+       ↓
+PostgreSQL (SQLAlchemy + Alembic)  &  Apache Kafka (ecommerce.* topics + DLQ)
+       ↓
+Apache Spark (Batch + Structured Streaming)
+       ↓
+Medallion Lakehouse: Bronze → Silver (Cleaned, Deduplicated, RI) → Gold (6 Analytical Tables)
+       ↓
+Data Quality & Governance (Validation Rules, Quality Score, Quarantine, Lineage)
+       ↓
+ML Pipelines (Churn, Fraud/Anomaly, Recommendations, Sales Forecasting) + MLflow Registry & Drift
+       ↓
+FastAPI Backend (Data + ML + MLOps APIs) → React 19 Interactive Dashboard (12 Pages)
+```
+
+## Key Capabilities
+
+- **Relational Data Generation (`src/ingestion/data_generator.py`)**: Reproducible generator for `customers`, `products`, `orders`, `order_items`, `payments`, `inventory`, `reviews`, and `clickstream` supporting `10k`, `100k`, and `1m` scales.
+- **PostgreSQL & Alembic (`src/db/`, `sql/schema.sql`, `alembic/`)**: Normalized relational schema, constraints, indexes, connection pooling, idempotent upserts, and watermark-based incremental loading.
+- **Apache Kafka (`src/streaming/kafka_schemas.py`, `kafka_producer.py`, `kafka_consumer.py`)**: Pydantic event schemas for `ecommerce.{customers,orders,payments,products,clickstream}`, retry backoff, consumer group offset management, idempotent deduplication, and Dead-Letter Queue (`ecommerce.dlq`).
+- **Spark & Medallion Lakehouse (`src/transformation/`, `src/streaming/kafka_bronze_stream.py`)**: PySpark Bronze/Silver/Gold pipelines producing 6 Gold tables (`gold_sales_summary`, `gold_customer_analytics`, `gold_product_performance`, `gold_payment_analytics`, `gold_inventory_analytics`, `gold_daily_revenue`) with Delta Lake `MERGE` support and local Parquet fallback.
+- **Data Quality & Lineage (`src/quality/`)**: Schema, null, duplicate, referential integrity, business-rule, and freshness checks with automated quarantine and quality scoring.
+- **Airflow Orchestration (`airflow/dags/`)**: 8 independent DAGs for ingestion, Bronze→Silver, Silver→Gold, 4 ML training pipelines, and drift monitoring.
+- **Machine Learning & MLOps (`src/ml/`, `src/mlops/`)**:
+  1. **Customer Churn Prediction**: Leak-free 90-day temporal split comparing Logistic Regression, Random Forest, and XGBoost.
+  2. **Payment Anomaly Detection**: Unsupervised Isolation Forest + Local Outlier Factor consensus scoring.
+  3. **Product Recommendations**: Hybrid TruncatedSVD collaborative filtering + content-based similarity + cold-start fallback (`Precision@K`, `Recall@K`, `NDCG@K`).
+  4. **Sales Forecasting**: Chronological Moving Average, ARIMA, and Random Forest lag-feature forecasting (`MAE`, `RMSE`, `MAPE`).
+  - **MLflow & Model Registry**: Experiment tracking, dataset versioning, promotion guards, rollback, and PSI drift monitoring.
+- **FastAPI Backend (`backend/`)**: REST APIs for Data, ML inference, and MLOps monitoring, preserving Databricks SQL compatibility with automatic local fallback.
+- **React Dashboard (`frontend/`)**: 12-page interactive analytics, real-time events, ML inference, and pipeline monitoring UI.
+
+## Quickstart
+
+See [DEPLOYMENT.md](DEPLOYMENT.md), [ARCHITECTURE.md](ARCHITECTURE.md), [API_DOCUMENTATION.md](API_DOCUMENTATION.md), [ML_DOCUMENTATION.md](ML_DOCUMENTATION.md), and [TESTING.md](TESTING.md).
